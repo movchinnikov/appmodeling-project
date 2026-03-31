@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Account</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>My Account</h1>
+        
+        <div class="card" th:if="${customer != null}">
+            <div class="profile-info">Login ID: <strong th:text="${customer.loginId}"></strong></div>
+            <div class="profile-info">Name: <strong th:text="${customer.firstName + ' ' + customer.lastName}"></strong></div>
+            <div class="profile-info">Address: <span th:text="${customer.address}"></span></div>
+            
+            <div class="card" style="margin-top:20px; background:#f1f1f1;">
+                <h3>Financial Balance</h3>
+                <div class="balance" th:text="${account != null ? account.balance + ' $' : '0.00 $'}">0.00 $</div>
+                <p>Account ID: <span th:text="${account != null ? account.id : 'N/A'}"></span></p>
+            </div>
+        </div>
+        
+        <div th:if="${customer == null}" class="card">
+            <p>Profile not found. It might still be processing. Please refresh in a few seconds.</p>
+        </div>
+    </div>
+</body>
+</html>

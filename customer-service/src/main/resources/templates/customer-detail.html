@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Profile - Online Shopping</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --bg: #030712;
+            --card-bg: #111827;
+            --text: #f9fafb;
+            --text-dim: #9ca3af;
+            --input-bg: #1f2937;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 2rem;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(to right, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .field-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        .field-value {
+            font-size: 1.125rem;
+            background: var(--input-bg);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .account-info {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .info-label { color: var(--text-dim); }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 2.5rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #10b981;
+            color: #ecfdf5;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Profile Overview</h1>
+        
+        <div class="section-title">Personal Information</div>
+        
+        <div class="field-group">
+            <span class="field-label">Customer ID</span>
+            <div class="field-value" th:text="${customer.id}">user123</div>
+        </div>
+
+        <div class="field-group">
+            <span class="field-label">Email Address</span>
+            <div class="field-value" th:text="${customer.email}">user123@example.com</div>
+        </div>
+
+        <div class="field-group">
+            <span class="field-label">Address</span>
+            <div class="field-value" th:text="${customer.address ?: 'No address provided'}">Not set</div>
+        </div>
+
+        <div class="section-title">Account Details</div>
+        
+        <div th:if="${customer.account != null}" class="account-info">
+            <div class="info-row">
+                <span class="info-label">Status</span>
+                <span class="badge" th:style="${customer.account.isClosed ? 'background: #ef4444' : ''}" 
+                      th:text="${customer.account.isClosed ? 'Closed' : 'Active'}">Active</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Opened On</span>
+                <span th:text="${customer.account.open}">2026-03-31</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Billing Address</span>
+                <span th:text="${customer.account.billingAddress ?: 'Default'}">Default</span>
+            </div>
+        </div>
+
+        <a href="/customers" class="back-link">← Back to Customer List</a>
+    </div>
+</body>
+</html>

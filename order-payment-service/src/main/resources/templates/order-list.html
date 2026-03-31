@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Orders</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>My Orders</h1>
+        
+        <div th:if="${orders.empty}" class="card">
+            <p>You haven't placed any orders yet. <a href="/shopping/products">Go shopping!</a></p>
+        </div>
+
+        <div th:if="${!orders.empty}">
+            <div class="card" th:each="order : ${orders}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Order #[[${order.id}]]</h3>
+                    <span th:class="${order.status == 'PAID' ? 'status-paid' : 'status-pending'}" 
+                          th:text="${order.status}">PENDING</span>
+                </div>
+                <p>Date: [[${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}]]</p>
+                <p>Total: <strong>[[${order.totalAmount}]] $</strong></p>
+                <div th:if="${order.status == 'PENDING'}">
+                    <a th:href="@{/pay(orderNumber=${order.number})}" class="btn-small">Retry Payment</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>User List</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>Registered Users</h1>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Login ID</th>
+                        <th>Email</th>
+                        <th>State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.loginId}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td th:text="${user.state}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a href="/users/add" class="btn">Register New User</a>
+    </div>
+</body>
+</html>

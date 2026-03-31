@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Your Shopping Cart</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>Your Shopping Cart</h1>
+        
+        <div th:if="${cart == null or cart.lineItems.empty}" class="card">
+            <p>Your cart is empty. <a href="/shopping/products">Go shopping!</a></p>
+        </div>
+
+        <div th:if="${cart != null and !cart.lineItems.empty}">
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cart.lineItems}">
+                            <td th:text="${item.product.name}">Product</td>
+                            <td th:text="${item.quantity}">1</td>
+                            <td th:text="${item.price * item.quantity + ' $'}">0.00 $</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <div th:if="${loginId != null}">
+                    <a href="/orders" class="btn">Proceed to Checkout</a>
+                </div>
+                <div th:if="${loginId == null}">
+                    <p style="margin-bottom: 10px; color: var(--text-muted);">You are shopping as a guest.</p>
+                    <a href="/users/add" class="btn">Login to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

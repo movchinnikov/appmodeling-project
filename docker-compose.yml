@@ -1,0 +1,86 @@
+# Online Shopping Microservices Composition
+
+services:
+  eureka-server:
+    build: ./eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - shopping-network
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5440:5432"
+    volumes:
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - shopping-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - shopping-network
+
+  webuser-service:
+    build: ./webuser-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+      - eureka-server
+    networks:
+      - shopping-network
+
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+      - rabbitmq
+      - eureka-server
+    networks:
+      - shopping-network
+
+  shopping-service:
+    build: ./shopping-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres
+      - eureka-server
+    networks:
+      - shopping-network
+
+  order-payment-service:
+    build: ./order-payment-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - postgres
+      - rabbitmq
+      - eureka-server
+    networks:
+      - shopping-network
+
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+      - webuser-service
+      - shopping-service
+    networks:
+      - shopping-network
+
+networks:
+  shopping-network:
+    driver: bridge

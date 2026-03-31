@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Checkout & Payment</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>Checkout & Payment</h1>
+        
+        <div class="card">
+            <h3>Order Details</h3>
+            <p>Customer: <strong>[[${loginId}]]</strong></p>
+            <p>Your order will be processed immediately after clicking the button below.</p>
+            
+            <form th:action="@{/pay(orderNumber=${orderNumber})}" method="post" style="margin-top: 20px;">
+                <div style="margin-top:20px;">
+                    <button type="submit" class="btn">Pay & Place Order</button>
+                </div>
+            </form>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="/shopping/cart">← Back to Cart</a>
+        </div>
+    </div>
+</body>
+</html>

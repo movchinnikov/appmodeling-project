@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Product Catalog</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container">
+        <h1>Product Catalog</h1>
+        <p>Available products for your shopping experience.</p>
+        
+        <div class="product-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            <div th:each="product : ${products}" class="card">
+                <h2 th:text="${product.name}">Product Name</h2>
+                <p th:text="${product.description}" style="color: var(--text-muted); font-size: 0.9rem; min-height: 3em;">Description</p>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent); margin: 15px 0;" th:text="${product.price + ' $'}">0.00 $</div>
+                
+                <!-- Show quantity if product is already in cart -->
+                <div th:if="${cart != null}">
+                    <div th:each="item : ${cart.lineItems}" th:if="${item.product.id == product.id}"
+                         style="background: rgba(108, 92, 231, 0.1); padding: 5px 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
+                         In cart: <strong th:text="${item.quantity}">0</strong>
+                    </div>
+                </div>
+
+                <form th:action="@{/cart/add}" method="post">
+                    <input type="hidden" name="productId" th:value="${product.id}" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn" style="width: 100%;" 
+                            th:text="${cart != null and cart.lineItems.?[product.id == '__${product.id}__'].size() > 0 ? '+ Add More' : 'Add to Cart'}">
+                        Add to Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <script>
+            // Identity is now managed via JWT cookie. No need for URL params!
+        </script>
+    </div>
+</body>
+</html>
