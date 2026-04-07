@@ -17,14 +17,14 @@
         <div th:if="${!orders.empty}">
             <div class="card" th:each="order : ${orders}">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3>Order #[[${order.id}]]</h3>
+                    <h3>Order #[[${order.number}]]</h3>
                     <span th:class="${order.status == 'PAID' ? 'status-paid' : 'status-pending'}" 
                           th:text="${order.status}">PENDING</span>
                 </div>
-                <p>Date: [[${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}]]</p>
-                <p>Total: <strong>[[${order.totalAmount}]] $</strong></p>
+                <p>Date: [[${#temporals.format(order.ordered, 'yyyy-MM-dd HH:mm')}]]</p>
+                <p>Total: <strong>[[${order.total}]] $</strong></p>
                 <div th:if="${order.status == 'PENDING'}">
-                    <a th:href="@{/pay(orderNumber=${order.number})}" class="btn-small">Retry Payment</a>
+                    <a th:href="'/orders/' + ${order.number} + '/pay'" class="btn-small">Retry Payment</a>
                 </div>
             </div>
         </div>

@@ -27,23 +27,65 @@
                     <tbody>
                         <tr th:each="item : ${cart.lineItems}">
                             <td th:text="${item.product.name}">Product</td>
-                            <td th:text="${item.quantity}">1</td>
-                            <td th:text="${item.price * item.quantity + ' $'}">0.00 $</td>
+                            <td>
+                                <div style="display: flex; gap: 5px; align-items: center; margin: 0; background: #fbfbfd; border-radius: 8px; border: 1px solid #d2d2d7; padding: 2px;">
+                                    <button type="button" th:data-id="${item.product.id}" th:data-qty="${item.quantity - 1}" th:data-price="${item.price}" onclick="updateCartItemCartView(this.getAttribute('data-id'), parseInt(this.getAttribute('data-qty')), this.getAttribute('data-price'), this)" style="padding: 2px 10px; font-size: 1.1rem; background: transparent; color: #1d1d1f; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s;">−</button>
+                                    <span style="display: inline-block; width: 30px; text-align: center; font-weight: 500;" class="qty-span" th:text="${item.quantity}">1</span>
+                                    <button type="button" th:data-id="${item.product.id}" th:data-qty="${item.quantity + 1}" th:data-price="${item.price}" onclick="updateCartItemCartView(this.getAttribute('data-id'), parseInt(this.getAttribute('data-qty')), this.getAttribute('data-price'), this)" style="padding: 2px 10px; font-size: 1.1rem; background: transparent; color: #1d1d1f; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s;">+</button>
+                                </div>
+                            </td>
+                            <td class="item-total" th:text="${item.price * item.quantity + ' $'}">0.00 $</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
             <div style="text-align: right; margin-top: 20px;">
+                <div class="summary-card" style="padding: 20px; background: white; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; display: inline-block;">
+                    <h3 id="cart-subtotal" style="color: var(--primary); margin: 0;">Subtotal: <span th:text="${cart.totalAmount() + ' $'}">0.00 $</span></h3>
+                </div>
+                
                 <div th:if="${loginId != null}">
-                    <a href="/orders" class="btn">Proceed to Checkout</a>
+                    <form th:action="@{/cart/checkout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-primary">Proceed to Checkout</button>
+                    </form>
                 </div>
                 <div th:if="${loginId == null}">
                     <p style="margin-bottom: 10px; color: var(--text-muted);">You are shopping as a guest.</p>
-                    <a href="/users/add" class="btn">Login to Checkout</a>
+                    <a href="/users/login" class="btn">Login to Checkout</a>
                 </div>
             </div>
         </div>
     </div>
 </body>
+<script>
+async function updateCartItemCartView(productId, newQty, priceStr, btn) {
+    const fd = new URLSearchParams(); fd.append('productId', productId); fd.append('quantity', newQty);
+    const r = await fetch('/shopping/api/cart/update', { method: 'POST', body: fd });
+    if (r.ok) {
+        if (newQty <= 0) {
+            btn.closest('tr').remove();
+        } else {
+            const tr = btn.closest('tr');
+            tr.querySelector('.qty-span').textContent = newQty;
+            const price = parseFloat(priceStr);
+            tr.querySelector('.item-total').textContent = (price * newQty).toFixed(2) + ' $';
+            const btns = tr.querySelectorAll('button');
+            btns[0].setAttribute('data-qty', newQty - 1);
+            btns[1].setAttribute('data-qty', newQty + 1);
+        }
+        
+        const m = document.cookie.match(/(^| )CART-COUNT=([^;]+)/);
+        if (m) {
+            const b = document.getElementById('cart-badge');
+            if(b) { b.textContent = m[2]; b.style.display = parseInt(m[2])>0 ? "inline-block" : "none"; }
+        }
+        
+        let subtotal = 0;
+        document.querySelectorAll('.item-total').forEach(el => subtotal += parseFloat(el.textContent.replace('$', '').trim()));
+        const sb = document.getElementById('cart-subtotal');
+        if(sb) sb.innerHTML = `Subtotal: <span>${subtotal.toFixed(2)} $</span>`;
+    }
+}
+</script>
 </html>

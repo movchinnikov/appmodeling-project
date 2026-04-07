@@ -1,0 +1,50 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+
+package "Frontend Layer / Web Layer" {
+  [Gateway Service (API Gateway)] as Gateway
+}
+
+package "Microservices Ecosystem" {
+  [WebUser Service (Users/Auth)] as WebUser
+  [Shopping Service (Products/Cart)] as Shopping
+  [Customer Service (Profiles)] as Customer
+  [Order & Payment Service (Checkout)] as OrderPayment
+  
+  database "PostgreSQL DB" as DB {
+    [WebUser DB]
+    [Customer DB]
+    [Shopping DB]
+    [Order DB]
+  }
+}
+
+package "Infrastructure" {
+  [Eureka Server (Discovery)] as Eureka
+  [RabbitMQ (Message Broker)] as RabbitMQ
+}
+
+Gateway ..> WebUser : REST
+Gateway ..> Shopping : REST
+Gateway ..> OrderPayment : REST
+
+WebUser ..> DB : JDBC/JPA
+Shopping ..> DB : JDBC/JPA
+Customer ..> DB : JDBC/JPA
+OrderPayment ..> DB : JDBC/JPA
+
+WebUser ..> RabbitMQ : Publish User Registration Event
+RabbitMQ ..> Customer : Consume Event (Create Profile)
+
+OrderPayment ..> RabbitMQ : Publish Order Events
+RabbitMQ ..> Shopping : Consume (Inventory Update)
+
+Gateway ..> Eureka : Lookup
+WebUser ..> Eureka : Register
+Shopping ..> Eureka : Register
+Customer ..> Eureka : Register
+OrderPayment ..> Eureka : Register
+
+@enduml

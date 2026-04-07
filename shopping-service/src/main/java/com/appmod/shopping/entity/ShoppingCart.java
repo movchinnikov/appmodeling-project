@@ -24,4 +24,8 @@ public class ShoppingCart {
     @Builder.Default
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LineItem> lineItems = new ArrayList<>();
+
+    public double totalAmount() {
+        return lineItems.stream().mapToDouble(item -> item.getPrice() * item.getQuantity()).sum();
+    }
 }

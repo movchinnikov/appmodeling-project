@@ -23,15 +23,25 @@
                 const ordersLink = document.getElementById('nav-orders');
                 const cartBadge = document.getElementById('cart-badge');
 
-                // Read cookies
+                // Read cookies securely
                 const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-                    const [key, value] = cookie.trim().split('=');
-                    acc[key] = value;
+                    const c = cookie.trim();
+                    if (c) {
+                        const parts = c.split('=');
+                        if (parts.length > 1) {
+                            acc[parts[0]] = decodeURIComponent(parts[1]);
+                        } else {
+                            acc[parts[0]] = true;
+                        }
+                    }
                     return acc;
                 }, {});
 
                 const isLoggedIn = cookies['LOGGED-IN'] === 'true';
-                const userName = cookies['USER-NAME'];
+                let userName = cookies['USER-NAME'];
+                if (userName && userName.startsWith('"') && userName.endsWith('"')) {
+                    userName = userName.slice(1, -1);
+                }
                 const cartCount = cookies['CART-COUNT'];
 
                 if (isLoggedIn) {

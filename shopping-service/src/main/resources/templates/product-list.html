@@ -17,22 +17,22 @@
                 <p th:text="${product.description}" style="color: var(--text-muted); font-size: 0.9rem; min-height: 3em;">Description</p>
                 <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent); margin: 15px 0;" th:text="${product.price + ' $'}">0.00 $</div>
                 
-                <!-- Show quantity if product is already in cart -->
-                <div th:if="${cart != null}">
-                    <div th:each="item : ${cart.lineItems}" th:if="${item.product.id == product.id}"
-                         style="background: rgba(108, 92, 231, 0.1); padding: 5px 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
-                         In cart: <strong th:text="${item.quantity}">0</strong>
-                    </div>
-                </div>
+                <!-- Quantity managed dynamically below -->
 
-                <form th:action="@{/cart/add}" method="post">
-                    <input type="hidden" name="productId" th:value="${product.id}" />
-                    <input type="hidden" name="quantity" value="1" />
-                    <button type="submit" class="btn" style="width: 100%;" 
-                            th:text="${cart != null and cart.lineItems.?[product.id == '__${product.id}__'].size() > 0 ? '+ Add More' : 'Add to Cart'}">
+                <div th:with="itemInCart=${cart != null ? cart.lineItems.?[product.id == '__${product.id}__'] : null},
+                              qtyInCart=${itemInCart != null && !itemInCart.isEmpty() ? itemInCart[0].quantity : 0}"
+                     th:id="'item-controls-' + ${product.id}">
+                    <button th:if="${qtyInCart == 0}" class="btn" style="width: 100%; transition: all 0.2s;" 
+                            th:data-id="${product.id}"
+                            onclick="updateCartItem(this.getAttribute('data-id'), 1, this)">
                         Add to Cart
                     </button>
-                </form>
+                    <div th:if="${qtyInCart > 0}" style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: 100%; background: #fbfbfd;">
+                        <button type="button" th:data-id="${product.id}" th:data-qty="${qtyInCart - 1}" onclick="updateCartItem(this.getAttribute('data-id'), parseInt(this.getAttribute('data-qty')), this)" style="flex: 1; padding: 8px; border: none; background: transparent; cursor: pointer; font-size: 1.2rem; color: #1d1d1f; transition: background 0.2s;">−</button>
+                        <span style="flex: 1; text-align: center; font-weight: 500; color: #1d1d1f;" th:text="${qtyInCart}">1</span>
+                        <button type="button" th:data-id="${product.id}" th:data-qty="${qtyInCart + 1}" onclick="updateCartItem(this.getAttribute('data-id'), parseInt(this.getAttribute('data-qty')), this)" style="flex: 1; padding: 8px; border: none; background: transparent; cursor: pointer; font-size: 1.2rem; color: #1d1d1f; transition: background 0.2s;">+</button>
+                    </div>
+                </div>
             </div>
         </div>
         
@@ -41,4 +41,26 @@
         </script>
     </div>
 </body>
+<script>
+async function updateCartItem(productId, newQty, btnContext) {
+    const fd = new URLSearchParams(); fd.append('productId', productId); fd.append('quantity', newQty);
+    const r = await fetch('/shopping/api/cart/update', { method: 'POST', body: fd });
+    if(r.ok) {
+        let h = newQty <= 0 
+            ? `<button class="btn" style="width: 100%;" onclick="updateCartItem('${productId}', 1, this)">Add to Cart</button>`
+            : `<div style="display: flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; width: 100%;">
+                <button type="button" onclick="updateCartItem('${productId}', ${newQty - 1}, this)" style="flex: 1; padding: 5px; border: none; background: #eee; cursor: pointer; font-size: 1.1rem; color: #333;">−</button>
+                <span style="flex: 1; text-align: center; font-weight: bold;">${newQty}</span>
+                <button type="button" onclick="updateCartItem('${productId}', ${newQty + 1}, this)" style="flex: 1; padding: 5px; border: none; background: #eee; cursor: pointer; font-size: 1.1rem; color: #333;">+</button>
+               </div>`;
+        btnContext.closest('div[id^="item-controls-"]').innerHTML = h;
+        
+        const m = document.cookie.match(/(^| )CART-COUNT=([^;]+)/);
+        if(m) {
+            const b = document.getElementById('cart-badge');
+            if(b) { b.textContent = m[2]; b.style.display = parseInt(m[2])>0 ? "inline-block" : "none"; }
+        }
+    }
+}
+</script>
 </html>

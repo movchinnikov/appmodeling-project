@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam ParticipantPadding 60
+actor User
+participant "API Gateway" as Gateway
+participant "Shopping Service" as Shopping
+participant "Order Service" as Order
+participant "WebUser Service" as WebUser
+queue "RabbitMQ" as Broker
+
+User -> Gateway: POST /api/orders (cart items)
+Gateway -> WebUser: Verify Authorization
+WebUser -> Gateway: 200 OK (Token Valid)
+Gateway -> Order: POST /orders (Create Order)
+activate Order
+Order -> Order: Calculate Total
+Order -> Order: Generate OrderNumber & Save to DB
+Order -> Order: Save Outbox Event (OrderPlaced)
+Order -> Gateway: 201 Created (Order Details)
+deactivate Order
+Gateway -> User: 201 Created
+
+== Async Processing using Outbox Pattern ==
+loop Scheduled Task (Every 5s)
+  Order -> Order: Find Unprocessed Outbox Events
+  activate Order
+  Order -> Broker: Publish "OrderPlaced" Event
+  Order -> Order: Mark Event as Processed
+  deactivate Order
+end
+
+Broker -> Shopping: Deliver "OrderPlaced" Event
+activate Shopping
+Shopping -> Shopping: Clear User's Shopping Cart
+Shopping -> Shopping: Update Product Catalog Inventory
+deactivate Shopping
+
+@enduml

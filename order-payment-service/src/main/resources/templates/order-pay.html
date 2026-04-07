@@ -15,7 +15,8 @@
             <p>Customer: <strong>[[${loginId}]]</strong></p>
             <p>Your order will be processed immediately after clicking the button below.</p>
             
-            <form th:action="@{/pay(orderNumber=${orderNumber})}" method="post" style="margin-top: 20px;">
+            <form th:action="'/orders/' + ${orderNumber} + '/pay'" method="post" style="margin-top: 20px;">
+                <input type="hidden" name="details" value="Credit Card Default">
                 <div style="margin-top:20px;">
                     <button type="submit" class="btn">Pay & Place Order</button>
                 </div>
